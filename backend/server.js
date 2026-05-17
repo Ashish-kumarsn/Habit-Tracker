@@ -18,8 +18,18 @@ app.use('/api/auth',   authRoutes);
 app.use('/api/habits', habitRoutes);
 app.use('/api/user',   userRoutes);
 
-// ── Health check ──────────────────────────────
+// ── Root ──────────────────────────────────────
 app.get('/', (req, res) => res.json({ status: 'HabitFlow API running' }));
+
+// ── Health check (ping this to keep Render alive)
+app.get('/health', (req, res) => {
+  res.json({
+    status:   'ok',
+    uptime:   Math.floor(process.uptime()),
+    db:       mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+    time:     new Date().toISOString(),
+  });
+});
 
 // ── Connect DB + Start ────────────────────────
 mongoose
